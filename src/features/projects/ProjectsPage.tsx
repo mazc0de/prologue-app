@@ -1,4 +1,4 @@
-import { ChevronDown, Plus, Search, Tag, X } from 'lucide-react'
+import { ChevronDown, Download, Plus, Search, Tag, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/button'
@@ -17,6 +17,7 @@ import { useRevealKey } from '@/components/plot-reveal'
 import { Segmented } from '@/components/Segmented'
 import { PageHeader } from '@/layout/PageHeader'
 import { NewProjectDialog } from '@/features/dashboard/NewProjectDialog'
+import { ExportProjectsDialog } from '@/features/export/ExportProjectsDialog'
 import { CardGrid, EmptyLine, ProjectCardView } from '@/features/dashboard/ProjectCards'
 import { sortCards, useDashboardTasks, useProjectCards, useTagSuggestions, type DashboardTask } from '@/features/dashboard/queries'
 import { SKETCH_CARDS, SKETCH_TASKS } from '@/features/dashboard/sketch'
@@ -49,6 +50,7 @@ export function ProjectsPage() {
   const tags = useMemo(() => (tagParam ? tagParam.split('\n') : []), [tagParam])
   const tagOptions = useTagSuggestions()
   const [creating, setCreating] = useState(false)
+  const [exporting, setExporting] = useState(false)
 
   const visible = useMemo(
     () => sortCards((cards ?? []).filter((c) => matchesStatus(c, filter) && matchesQuery(c, q) && matchesTags(c, tags))),
@@ -88,9 +90,14 @@ export function ProjectsPage() {
           />
         }
         actions={
-          <Button size="sm" onClick={() => setCreating(true)}>
-            <Plus /> New Project
-          </Button>
+          <>
+            <Button variant="outline" size="sm" onClick={() => setExporting(true)} disabled={!cards?.length}>
+              <Download /> Export
+            </Button>
+            <Button size="sm" onClick={() => setCreating(true)}>
+              <Plus /> New Project
+            </Button>
+          </>
         }
       />
     <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-6 px-4 py-6 sm:px-6">
@@ -139,6 +146,7 @@ export function ProjectsPage() {
 
     </div>
       {creating && <NewProjectDialog open onClose={() => setCreating(false)} />}
+      {exporting && <ExportProjectsDialog open onClose={() => setExporting(false)} />}
     </>
   )
 }
